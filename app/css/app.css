@@ -115,3 +115,41 @@ h2 small { font-size: 22px; font-weight: 500; color: #c9dcdf; margin-left: 10px;
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .status small { font-size: 24px; font-weight: 400; color: #d7e6e8; }
+
+#pp { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.panel { position: absolute; top: 0; bottom: 0; width: 700px; padding: 56px 44px; display: flex; flex-direction: column; gap: 8px; }
+.panel.left { left: 0; background: linear-gradient(90deg, rgba(6,14,20,0.94) 0%, rgba(6,14,20,0.82) 78%, rgba(6,14,20,0)); }
+.panel.right { right: 0; background: linear-gradient(270deg, rgba(6,14,20,0.94) 0%, rgba(6,14,20,0.82) 78%, rgba(6,14,20,0)); }
+.ph { font-size: 36px; font-weight: 700; color: #c4f4ef; margin-bottom: 10px; } .ph small { font-size: 24px; font-weight: 400; color: #c9dcdf; margin-left: 12px; }
+.prow { display: flex; align-items: center; gap: 18px; padding: 8px 16px; border-radius: 16px; font-size: 28px; height: 74px; border: 2px solid transparent; }
+.prow.sel { background: rgba(196,244,239,0.2); border-color: #c4f4ef; }
+.prow.cur b { color: #ffd166; }
+.prow .pn { width: 56px; text-align: right; color: #c9dcdf; font-size: 24px; }
+.prow b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .prow em { font-style: normal; font-size: 22px; color: #c9dcdf; }
+.logo.xs { width: 96px; height: 56px; border-radius: 10px; flex: 0 0 auto; } .logo.xs .tile { font-size: 24px; }
+.prow.opt { height: auto; min-height: 84px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; } .prow.opt em { font-size: 22px; max-width: 100%; white-space: normal; }
+.prow.info b { color: #c9dcdf; font-weight: 500; font-size: 26px; }
+.pf { margin-top: auto; font-size: 22px; color: #9fb6bb; }
+
+.today { position: relative; display: grid; grid-template-columns: 250px 1fr 640px; gap: 36px; align-items: center; margin: 4px 72px 26px; padding: 22px 34px; border-radius: 26px; background: linear-gradient(120deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); border: 2px solid rgba(196,244,239,0.16); }
+.td-date { display: flex; flex-direction: column; line-height: 1.05; } .td-date b { font-size: 76px; font-weight: 800; color: #fff; } .td-date span { font-size: 34px; font-weight: 600; color: #c4f4ef; } .td-date em { font-style: normal; font-size: 26px; color: #c9dcdf; margin-top: 4px; }
+.td-k { display: block; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; color: #9fd9d2; margin-bottom: 6px; }
+.td-q b, .td-h b { display: block; font-size: 30px; font-weight: 700; line-height: 1.25; color: #fff; } .td-q em { display: block; margin-top: 6px; font-style: normal; font-size: 24px; color: #d7e6e8; line-height: 1.3; }
+.td-h b { font-size: 26px; font-weight: 500; line-height: 1.3; color: #eaf3f4; }
+.td-hw { transition: opacity .28s ease, transform .28s ease; } .td-hw.out { opacity: 0; transform: translateY(8px); }
+.td-src { position: absolute; right: 30px; bottom: 8px; font-size: 16px; font-style: normal; color: #7f9ea4; }
+
+.cookrow { display: flex; gap: 22px; margin: 0 72px 26px; }
+.card.cook { flex: 1; padding: 20px 30px; display: flex; flex-direction: column; gap: 4px; background: linear-gradient(120deg, rgba(255,190,90,0.20), rgba(255,255,255,0.06)); border-color: rgba(255,200,120,0.35); }
+.card.cook b { font-size: 36px; } .card.cook em { font-style: normal; font-size: 24px; color: #e3eef0; } .card.cook small { font-size: 21px; color: #c9dcdf; }
+.card.cook .td-k { color: #ffd9a0; }
+.cookrow .allc { width: 300px; flex: 0 0 auto; justify-content: center; }
+.recipe { display: grid; grid-template-columns: 560px 1fr; gap: 56px; padding: 10px 72px 0; }
+.recipe h2 { margin: 0 0 14px; color: #c4f4ef; }
+.recipe ul, .recipe ol { margin: 0; padding-left: 34px; font-size: 30px; line-height: 1.34; }
+.recipe li { margin-bottom: 10px; } .recipe ul li::marker { color: #ffd9a0; } .recipe ol li::marker { color: #c4f4ef; font-weight: 700; }
+.recipe .rc-r ol { font-size: 29px; }
+.rc-act { padding-top: 22px; }
+.grid.recs { grid-template-columns: repeat(4, 420px); justify-content: start; }
+.card.rec { padding: 20px 24px; min-height: 190px; display: flex; flex-direction: column; gap: 6px; }
+.card.rec b { font-size: 30px; } .card.rec em { font-style: normal; font-size: 22px; color: #d7e6e8; line-height: 1.3; } .card.rec small { margin-top: auto; font-size: 21px; color: #ffd9a0; }

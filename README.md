@@ -14,14 +14,19 @@ native AVPlay player. No server, no account, no ads, no subscription.
   Light, transparent logos get a dark tile automatically so they stay readable
 - Category chips per country (News, Sports, Movies, Kids ...), filters for geo-blocked / not-24/7 / below 720p
 - **Favorites** ("Bizim kanallar": long-press OK on a channel) and recently watched
-- AVPlay playback, remote-friendly (no colour or number keys needed): ◀ ▶ jump 30 s (where the stream allows it),
-  ▲ ▼ change channel, OK pause, **hold OK = favorite**, **hold ▶ = switch to a backup stream**, BACK exit
+- AVPlay playback, remote-friendly (no colour or number keys needed):
+  **◀ tap = channel list panel**, **▶ tap = options panel** (favorite, backup stream, buffer size, stream info),
+  **hold ◀ / ▶ = skip back / forward 30 s** (keeps skipping while held, where the stream allows it),
+  ▲ ▼ change channel, OK pause, **hold OK = favorite**, BACK exit
 - **Backup streams** for 2,412 channels (4,226 extra streams from the iptv-org API): a stream that fails twice is replaced by the next one automatically
 - **Buffer setting** (3 / 8 / 20 / 45 s) and an overlay that stays on screen until the buffer is full
 - **Automatic reconnect** when a stream stalls for 25 s or drops (up to 2 tries)
 - **Soft health marks**: `tools/validate-all.py` tests every stream and keeps a history. A channel is only
   labelled after a failed test and only hidden (optionally) after **3 failed tests in a row**. One bad day never hides a channel
 - Bad certificates (VLC offers "accept", a TV cannot): the validator marks them and the app tries the plain-http address first
+- **Today card** on the home screen: date, a proverb of the day with its meaning (bundled) and "on this day" events from
+  Turkish Wikipedia (no API key)
+- **"Bugün ne pişirsem?"**: 277 bundled Turkish recipes in 8 categories (ingredients and steps), a daily suggestion plus "suggest another"
 - Rotating **weather card** (Open-Meteo, no API key) for the cities in `app/js/config.js`
 - Rotating background photos (CC0) and an on-device diagnostics log (Settings > Tanı günlüğü)
 

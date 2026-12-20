@@ -34,6 +34,16 @@
     return '<header class="bar">' + (title === 'DereliTV' ? BRAND : '<h1>' + title + '</h1>') + (sub ? '<span class="sub">' + sub + '</span>' : '') + '<span class="clock"></span></header>';
   }
 
+
+  /* ---------- "Bugün ne pişirsem?" ---------- */
+  var cookOff = 0;
+  function dayIdx() { var d = new Date(); return (Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) + cookOff) % window.DTV_RECIPES.length; }
+  function cookRow() {
+    var R = window.DTV_RECIPES, i = dayIdx(), r = R[i];
+    return '<div class="cookrow"><div class="card cook f" data-act="cook" data-i="' + i + '"><span class="td-k">Bugün ne pişirsem?</span><b>' + esc(r.n) + '</b><em>' + esc(r.d) + '</em><small>' + esc(r.c) + ' · ' + esc(r.t) + ' · ' + esc(r.p) + '</small></div>' +
+      '<div class="card allc f" data-act="recipes"><b>Tüm tarifler</b><span>' + R.length + ' tarif</span></div></div>';
+  }
+
   /* ---------- views ---------- */
   var views = {};
   views.home = function () {
@@ -45,12 +55,13 @@
     var html = head('DereliTV') +
       '<div class="scroller"><div class="hero"><section class="rowsec heroL"><h2>Bizim kanallar</h2><div class="row">' + left + '</div></section>' +
       '<div class="wx card f" data-act="none" id="wx"></div></div>' +
+      '<div class="today" id="today"></div>' + cookRow() +
       (rec.length ? row('Son izlenenler', rec.map(function (c, i) { return chanCard(c, i, 'recent'); }).join('')) : '') +
       D.GROUPS.map(function (g) { return o.groups[g[0]].length ? row(g[1] + ' <small>' + o.groups[g[0]].length + ' ülke</small>', o.groups[g[0]].map(flagCard).join('')) : ''; }).join('') +
       row('Diğer', '<div class="card allc f" data-act="all"><b>Tüm ülkeler</b><span>' + o.all.length + ' ülke</span></div>' +
         '<div class="card allc f" data-act="settings"><b>Ayarlar</b><span>tampon · filtre</span></div>') +
       '</div>';
-    $('#view').innerHTML = html; D.mountWeather($('#wx'));
+    $('#view').innerHTML = html; D.mountWeather($('#wx')); D.mountToday($('#today'));
   };
 
   views.all = function () {
@@ -67,6 +78,23 @@
       row('Filtreler', tog('hideBad', 'Sorunlu kanalları gizle (coğrafi engel, 7/24 değil)') + tog('q720', '720p altını gizle') + tog('hideDead', 'Günlerdir açılmayanları gizle (3 testte üst üste başarısız)')) +
       row('Veri', '<div class="card opt wide f" data-act="log"><b>Tanı günlüğü</b><span>yayın denemeleri ve hatalar</span></div><div class="card opt wide f" data-act="clear"><b>Favorileri ve geçmişi temizle</b><span>geri alınamaz</span></div>') +
       '<p class="about">DereliTV v1.0 · kanal listeleri iptv-org (github.com/iptv-org/iptv) · bayraklar flag-icons · hava durumu Open-Meteo</p></div>';
+  };
+
+
+  views.recipe = function (p) {
+    var R = window.DTV_RECIPES, r = R[p.i];
+    $('#view').innerHTML = head(esc(r.n), esc(r.c + ' · ' + r.t + ' · ' + r.p)) + '<div class="scroller"><div class="recipe">' +
+      '<section class="rc-l"><h2>Malzemeler</h2><ul>' + r.i.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' +
+      '<section class="rc-r"><h2>Yapılışı</h2><ol>' + r.s.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></section></div>' +
+      '<div class="chips rc-act"><div class="chip f" data-act="cookother" data-i="' + p.i + '">Başka tarif öner</div><div class="chip f" data-act="recipes">Tüm tarifler</div></div></div>';
+  };
+  views.recipes = function (p) {
+    var R = window.DTV_RECIPES, cat = p.cat || '*', cats = [];
+    R.forEach(function (r) { if (cats.indexOf(r.c) < 0) cats.push(r.c); });
+    var chips = '<div class="chip f' + (cat === '*' ? ' on' : '') + '" data-act="rcat" data-v="*">Tümü ' + R.length + '</div>' + cats.map(function (c) {
+      return '<div class="chip f' + (cat === c ? ' on' : '') + '" data-act="rcat" data-v="' + esc(c) + '">' + esc(c) + ' ' + R.filter(function (r) { return r.c === c; }).length + '</div>'; }).join('');
+    var cards = R.map(function (r, i) { return cat === '*' || r.c === cat ? '<div class="card rec f" data-act="rec" data-i="' + i + '"><b>' + esc(r.n) + '</b><em>' + esc(r.d) + '</em><small>' + esc(r.c) + ' · ' + esc(r.t) + '</small></div>' : ''; }).join('');
+    $('#view').innerHTML = head('Tarifler', 'bugün ne pişirsem?') + '<div class="scroller"><div class="chips">' + chips + '</div><div class="grid recs">' + cards + '</div></div>';
   };
 
   views.log = function () {
@@ -149,6 +177,10 @@
   function activate(el, long) {
     var a = el.dataset.act, i = +el.dataset.i;
     if (a === 'country') go('country', { cc: el.dataset.cc });
+    else if (a === 'cook' || a === 'rec') go('recipe', { i: i });
+    else if (a === 'recipes') go('recipes', {});
+    else if (a === 'rcat') go('recipes', { cat: el.dataset.v }, true);
+    else if (a === 'cookother') { var n = window.DTV_RECIPES.length, j = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; go('recipe', { i: j }, true); }
     else if (a === 'all') go('all'); else if (a === 'settings') go('settings'); else if (a === 'log') go('log');
     else if (a === 'cat') { lastFocusKey['country' + listState.cc] = focusKey(el); go('country', { cc: listState.cc, cat: el.dataset.v }, true); }
     else if (a === 'chan') { if (long) toggleFav(listState.list[i]); else openPlayer(listState.list, i); }
@@ -203,7 +235,7 @@
     $('#player').innerHTML = '<div class="ov top"><div class="logo sm">' + logoHTML(c) + '</div><div><h1>' + (pl.idx + 1) + ' · ' + esc(c.name) + '</h1>' +
       '<div class="sub">' + (cn ? D.flag(c.cc, 'mini') + esc(cn.t) + ' · ' : '') + esc(c.cats.map(D.catName).join(', ')) + (c.q ? ' · ' + c.q + 'p' : '') + '</div></div><span class="clock"></span></div>' +
       (pl.st === 'loading' || pl.st === 'buffering' ? '<div class="ov mid"><div class="spin"></div><div class="pct">' + (pl.st === 'buffering' && pl.pct ? '%' + pl.pct : 'Bağlanıyor…') + '</div></div>' : '') +
-      '<div class="ov bot"><div class="status">' + esc(pl.status) + '</div><div class="keys">◀ ▶ 30 sn atla · ▲ ▼ kanal · OK duraklat · KIRMIZI ★ favori · GERİ çık</div></div>';
+      '<div class="ov bot"><div class="status">' + esc(pl.status) + '</div><div class="keys"><b>◀ kanal listesi</b> · <b>▶ seçenekler</b> · ◀ ▶ basılı tut: 30 sn atla · ▲ ▼ kanal · OK duraklat · OK uzun: ★ favori · GERİ çık</div></div>';
     tickClock();
   }
   function pokeOverlay(stay) {
@@ -211,14 +243,12 @@
     if (!stay) pl.hideT = setTimeout(function () { p.classList.add('ov-hide'); }, 4500);
   }
   function closePlayer() {
-    D.player.stop(); inPlayer = false; clearTimeout(pl.hideT); clearTimeout(pl.wd);
+    D.player.stop(); inPlayer = false; clearTimeout(pl.hideT); clearTimeout(pl.wd); stopScrub(); panel.kind = ''; $('#pp').classList.add('hidden');
     document.body.classList.remove('playing'); $('#player').classList.add('hidden');
     var t = top(); if (t.name === 'home') go('home', {}, true); else restoreFocus();
   }
   function playerKey(k) {
-    if (k === 37) { D.player.seek(-30000); pokeOverlay(); }
-    else if (k === 39) { D.player.seek(30000); pokeOverlay(); }
-    else if (k === 38 || k === 427) { playIdx(pl.idx - 1); }
+    if (k === 38 || k === 427) { playIdx(pl.idx - 1); }
     else if (k === 40 || k === 428) { playIdx(pl.idx + 1); }
     else if (k === 415 || k === 19 || k === 10252) { D.player.toggle(); pokeOverlay(); }
     else if (k === 403) toggleFav(pl.list[pl.idx]);
@@ -229,6 +259,51 @@
 
   /* ---------- keys ---------- */
   var enterT = 0, enterDown = false, enterLong = false;
+
+  /* ---------- player side panels: LEFT = channel list, RIGHT = options ---------- */
+  var panel = { kind: '', i: 0 };
+  var BUFS = [3, 8, 20, 45];
+  function curStream() { var m = pl.list[pl.idx]; return pl.alt ? m.alts[pl.alt - 1] : m; }
+  function optItems() {
+    var m = pl.list[pl.idx], cn = D.country(m.cc), cs = curStream(), host = (cs.url.match(/^https?:\/\/([^\/]+)/) || [])[1] || '', f = isFav(m);
+    var it = [{ t: (f ? '★ Favorilerden çıkar' : '☆ Favorilere ekle'), s: '', a: function () { toggleFav(m); drawPanel(); } }];
+    if (m.alts && m.alts.length) it.push({ t: '⇄ Diğer yayına geç', s: 'şu an ' + ((pl.alt || 0) + 1) + '/' + (m.alts.length + 1), a: function () { closePanel(); nextAlt(); } });
+    it.push({ t: 'Tampon: ' + D.settings.buffer + ' sn', s: 'OK: değiştir ve yeniden bağlan', a: function () {
+      D.settings.buffer = BUFS[(BUFS.indexOf(D.settings.buffer) + 1) % BUFS.length]; D.saveSettings(); D.toast('Tampon ' + D.settings.buffer + ' sn'); playIdx(pl.idx, 0, pl.alt || 0); drawPanel(); } });
+    it.push({ t: 'Yayın bilgisi', s: (cn ? cn.t + ' · ' : '') + (cs.q ? cs.q + 'p · ' : '') + host + (cs.ua ? ' · UA' : '') + (cs.ref ? ' · Ref' : ''), a: null });
+    return it;
+  }
+  function drawPanel() {
+    var el = $('#pp'); if (!panel.kind) return;
+    if (panel.kind === 'list') {
+      var L = pl.list, i = panel.i, n = 11, from = Math.max(0, Math.min(i - 5, L.length - n)), to = Math.min(L.length, from + n), h = '';
+      for (var j = from; j < to; j++) {
+        var c = L[j];
+        h += '<div class="prow' + (j === i ? ' sel' : '') + (j === pl.idx ? ' cur' : '') + '"><span class="pn">' + (j + 1) + '</span><div class="logo xs">' + logoHTML(c) + '</div><b>' + esc(c.name) + '</b><em>' + (c.q ? c.q + 'p' : '') + '</em></div>';
+      }
+      el.innerHTML = '<div class="panel left"><div class="ph">Kanallar <small>' + (i + 1) + ' / ' + L.length + '</small></div>' + h + '<div class="pf">▲ ▼ gez · OK izle · GERİ kapat</div></div>';
+    } else {
+      var items = optItems(), h2 = items.map(function (x, j) {
+        return '<div class="prow opt' + (j === panel.i ? ' sel' : '') + (x.a ? '' : ' info') + '"><b>' + esc(x.t) + '</b><em>' + esc(x.s) + '</em></div>'; }).join('');
+      el.innerHTML = '<div class="panel right"><div class="ph">Seçenekler</div>' + h2 + '<div class="pf">▲ ▼ gez · OK seç · GERİ kapat</div></div>';
+    }
+  }
+  function openPanel(kind) { panel.kind = kind; panel.i = kind === 'list' ? pl.idx : 0; clearTimeout(pl.hideT); $('#player').classList.add('ov-hide'); $('#pp').classList.remove('hidden'); drawPanel(); }
+  function closePanel() { panel.kind = ''; $('#pp').classList.add('hidden'); pokeOverlay(); }
+  function panelKey(k) {
+    var max = panel.kind === 'list' ? pl.list.length - 1 : optItems().length - 1;
+    if (k === 38) panel.i = Math.max(0, panel.i - 1);
+    else if (k === 40) panel.i = Math.min(max, panel.i + 1);
+    else if (k === 13) {
+      if (panel.kind === 'list') { var i = panel.i; closePanel(); playIdx(i); return; }
+      var x = optItems()[panel.i]; if (x && x.a) x.a(); return;
+    }
+    else if (k === 10009 || k === 27 || k === 8 || (k === 37 && panel.kind === 'list') || (k === 39 && panel.kind === 'opts')) { closePanel(); return; }
+    drawPanel();
+  }
+  var scrubT = 0;
+  function startScrub(ms) { var go = function () { D.player.seek(ms); D.toast((ms < 0 ? '⏪ ' : '⏩ ') + '30 sn'); pokeOverlay(); }; go(); scrubT = setInterval(go, 800); }
+  function stopScrub() { clearInterval(scrubT); scrubT = 0; }
   var pkDown = {}, pkT = {}, pkFired = {};          /* player: remote keys with a long-press action (OK, right arrow) */
   function nextAlt() {
     var m = pl.list[pl.idx]; if (!m || !m.alts || !m.alts.length) { D.toast('Bu kanalın yedek yayını yok'); return; }
@@ -238,10 +313,10 @@
     var k = e.keyCode;
     if (inPlayer) {
       e.preventDefault();
-      var m = pl.list[pl.idx];
-      if (k === 13 || (k === 39 && m && m.alts && m.alts.length)) {
+      if (panel.kind) { panelKey(k); return; }
+      if (k === 13 || k === 37 || k === 39) {         /* OK: pause, hold = favorite. LEFT/RIGHT: tap = panels, hold = skip back/forward */
         if (pkDown[k]) return; pkDown[k] = true; pkFired[k] = false;
-        pkT[k] = setTimeout(function () { pkFired[k] = true; if (k === 13) { toggleFav(pl.list[pl.idx]); pokeOverlay(); } else nextAlt(); }, 650);
+        pkT[k] = setTimeout(function () { pkFired[k] = true; if (k === 13) { toggleFav(pl.list[pl.idx]); pokeOverlay(); } else startScrub(k === 39 ? 30000 : -30000); }, k === 13 ? 650 : 900);
         return;
       }
       playerKey(k); return;
@@ -258,7 +333,10 @@
   document.addEventListener('keyup', function (e) {
     var k = e.keyCode;
     if (inPlayer) {
-      if (pkDown[k]) { pkDown[k] = false; clearTimeout(pkT[k]); if (!pkFired[k]) { if (k === 13) { D.player.toggle(); pokeOverlay(); } else { D.player.seek(30000); pokeOverlay(); } } }
+      if (pkDown[k]) {
+        pkDown[k] = false; clearTimeout(pkT[k]); if (k !== 13) stopScrub();
+        if (!pkFired[k]) { if (k === 13) { D.player.toggle(); pokeOverlay(); } else openPanel(k === 37 ? 'list' : 'opts'); }
+      }
       return;
     }
     if (k !== 13) return;
