@@ -113,3 +113,5 @@ h2 small { font-size: 22px; font-weight: 500; color: #c9dcdf; margin-left: 10px;
 .spin { width: 96px; height: 96px; border-radius: 50%; border: 8px solid rgba(255,255,255,0.22); border-top-color: #c4f4ef; animation: spin 0.9s linear infinite; }
 .pct { font-size: 44px; font-weight: 700; color: #fff; text-shadow: 0 3px 12px rgba(0,0,0,0.6); }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+.status small { font-size: 24px; font-weight: 400; color: #d7e6e8; }

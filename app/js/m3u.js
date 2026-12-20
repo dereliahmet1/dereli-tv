@@ -37,13 +37,24 @@
     return out;
   };
 
+  /* Backup streams for a channel come from the iptv-org API (js/alts-data.js, see tools/gen-alts.py): c.alts = [stream, ...]. */
+  function attachAlts(list) {
+    var A = window.DTV_ALTS || {}, H = window.DTV_HEALTH || {};
+    list.forEach(function (c) {
+      var a = c.id && A[c.id]; if (!a) return;
+      c.alts = a.map(function (x) {
+        return { cc: c.cc, id: c.id, name: c.name, raw: c.raw, logo: c.logo, cats: c.cats, q: x[1], bad: c.bad, h: H[x[0]] || '', ua: x[2], ref: x[3], url: x[0] };
+      });
+    });
+    return list;
+  }
   D.loadCountry = function (cc) {
     if (cache[cc]) return Promise.resolve(cache[cc]);
     return fetch(BASE + cc + '.m3u').then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     }).then(function (t) {
-      cache[cc] = D.parseM3U(t, cc);
+      cache[cc] = attachAlts(D.parseM3U(t, cc));
       return cache[cc];
     });
   };

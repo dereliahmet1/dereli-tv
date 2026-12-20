@@ -16,7 +16,7 @@
   function chanCard(c, i, act) {
     var cn = D.country(c.cc);
     return '<div class="card chan f" data-act="' + act + '" data-i="' + i + '"><div class="logo" data-name="' + esc(c.name) + '">' + logoHTML(c) + '</div>' +
-      '<div class="nm">' + esc(c.name) + '</div><div class="sub">' + (cn ? D.flag(c.cc, 'mini') : '') + (c.q ? c.q + 'p' : '') + (c.bad ? ' · sorunlu olabilir' : (c.h === 'g' ? ' · bölge kısıtlı?' : (c.h === 'd' ? ' · son testte açılmadı' : (c.h === 'x' ? ' · günlerdir açılmıyor' : '')))) + '</div>' +
+      '<div class="nm">' + esc(c.name) + '</div><div class="sub">' + (cn ? D.flag(c.cc, 'mini') : '') + (c.q ? c.q + 'p' : '') + (c.alts && c.alts.length ? ' · +' + c.alts.length + ' yedek' : '') + (c.bad ? ' · sorunlu olabilir' : (c.h === 'g' ? ' · bölge kısıtlı?' : (c.h === 'd' ? ' · son testte açılmadı' : (c.h === 'x' ? ' · günlerdir açılmıyor' : '')))) + '</div>' +
       (isFav(c) ? '<span class="star">★</span>' : '') + '</div>';
   }
   function flagCard(c) {
@@ -174,11 +174,11 @@
     document.body.classList.add('playing'); $('#player').classList.remove('hidden');
     playIdx(idx);
   }
-  function playIdx(i, retry) {
+  function playIdx(i, retry, altI) {
     if (i < 0 || i >= pl.list.length) return;
-    retry = retry || 0; clearTimeout(pl.wd);
-    pl.idx = i; var ch = pl.list[i]; pl.status = retry ? 'Yeniden bağlanılıyor… (' + retry + ')' : 'Yükleniyor…';
-    if (!retry) addRecent(ch);
+    retry = retry || 0; altI = altI || 0; clearTimeout(pl.wd);
+    pl.idx = i; pl.alt = altI; var main = pl.list[i], ch = altI ? main.alts[altI - 1] : main; pl.status = retry ? 'Yeniden bağlanılıyor… (' + retry + ')' : 'Yükleniyor…';
+    if (!retry && !altI) addRecent(main);
     drawOverlay(); pokeOverlay();
     D.player.start(ch, { onState: function (s, x) {
       if (pl.idx !== i) return;
@@ -188,10 +188,11 @@
         error: 'Yayın açılamadı' + (x ? ' (' + x + ')' : '') }[s] || s;
       /* stuck buffering for 25 s: reconnect (max 2 tries) */
       if (s === 'buffering') { clearTimeout(pl.wd); pl.wd = setTimeout(function () {
-        if (inPlayer && pl.idx === i && retry < 2) { D.toast('Yayın takıldı, yeniden bağlanılıyor…'); playIdx(i, retry + 1); } }, 25000); }
+        if (inPlayer && pl.idx === i && retry < 2) { D.toast('Yayın takıldı, yeniden bağlanılıyor…'); playIdx(i, retry + 1, altI); } }, 25000); }
       else if (s === 'playing' || s === 'paused') clearTimeout(pl.wd);
       if (s === 'error') {
-        if (retry < 2) { pl.status = 'Bağlantı koptu, yeniden deneniyor…'; setTimeout(function () { if (inPlayer && pl.idx === i) playIdx(i, retry + 1); }, 2000); }
+        if (retry < 2) { pl.status = 'Bağlantı koptu, yeniden deneniyor…'; setTimeout(function () { if (inPlayer && pl.idx === i) playIdx(i, retry + 1, altI); }, 2000); }
+        else if (main.alts && altI < main.alts.length) { D.toast('Yedek yayına geçiliyor (' + (altI + 1) + '/' + (main.alts.length + 1) + ')'); setTimeout(function () { if (inPlayer && pl.idx === i) playIdx(i, 0, altI + 1); }, 600); }
         else { ch.dead = true; pokeOverlay(true); pl.status = 'Yayın açılamadı' + (x ? ' (' + x + ')' : '') + ' · ▲ ▼ ile başka kanalı deneyin'; }
       }
       drawOverlay();
@@ -221,6 +222,7 @@
     else if (k === 40 || k === 428) { playIdx(pl.idx + 1); }
     else if (k === 13 || k === 415 || k === 19 || k === 10252) { D.player.toggle(); pokeOverlay(); }
     else if (k === 403) toggleFav(pl.list[pl.idx]);
+    else if (k === 404) { var m = pl.list[pl.idx]; if (m.alts && m.alts.length) { D.toast('Diğer yayına geçiliyor'); playIdx(pl.idx, 0, ((pl.alt || 0) + 1) % (m.alts.length + 1)); } else D.toast('Bu kanalın yedek yayını yok'); }
     else if (k === 457 || k === 10133) pokeOverlay();
     else if (k === 10009 || k === 27 || k === 8 || k === 413) closePlayer();
   }
@@ -296,7 +298,7 @@
   }
   setInterval(tickClock, 15000);
   try {
-    if (window.tizen && tizen.tvinputdevice) ['MediaPlay', 'MediaPause', 'MediaPlayPause', 'MediaStop', 'MediaFastForward', 'MediaRewind', 'ChannelUp', 'ChannelDown', 'Info', 'ColorF0Red']
+    if (window.tizen && tizen.tvinputdevice) ['MediaPlay', 'MediaPause', 'MediaPlayPause', 'MediaStop', 'MediaFastForward', 'MediaRewind', 'ChannelUp', 'ChannelDown', 'Info', 'ColorF0Red', 'ColorF1Green']
       .forEach(function (n) { try { tizen.tvinputdevice.registerKey(n); } catch (e) { /* unsupported */ } });
   } catch (e) { /* browser */ }
   go('home', {});
