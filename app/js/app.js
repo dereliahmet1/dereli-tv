@@ -16,7 +16,7 @@
   function chanCard(c, i, act) {
     var cn = D.country(c.cc);
     return '<div class="card chan f" data-act="' + act + '" data-i="' + i + '"><div class="logo" data-name="' + esc(c.name) + '">' + logoHTML(c) + '</div>' +
-      '<div class="nm">' + esc(c.name) + '</div><div class="sub">' + (cn ? D.flag(c.cc, 'mini') : '') + (c.q ? c.q + 'p' : '') + (c.alts && c.alts.length ? ' · +' + c.alts.length + ' yedek' : '') + (c.bad ? ' · sorunlu olabilir' : (c.h === 'g' ? ' · bölge kısıtlı?' : (c.h === 'd' ? ' · son testte açılmadı' : (c.h === 'x' ? ' · günlerdir açılmıyor' : '')))) + '</div>' +
+      '<div class="nm">' + esc(c.name) + '</div><div class="sub">' + (cn ? D.flag(c.cc, 'mini') : '') + (c.q ? c.q + 'p' : '') + (c.alts && c.alts.length ? ' · +' + c.alts.length + ' yedek' : '') + (c.bad ? ' · sorunlu olabilir' : (c.h === 'c' ? ' · sertifika hatalı' : (c.h === 'g' ? ' · bölge kısıtlı?' : (c.h === 'd' ? ' · son testte açılmadı' : (c.h === 'x' ? ' · günlerdir açılmıyor' : ''))))) + '</div>' +
       (isFav(c) ? '<span class="star">★</span>' : '') + '</div>';
   }
   function flagCard(c) {
@@ -220,18 +220,32 @@
     else if (k === 39) { D.player.seek(30000); pokeOverlay(); }
     else if (k === 38 || k === 427) { playIdx(pl.idx - 1); }
     else if (k === 40 || k === 428) { playIdx(pl.idx + 1); }
-    else if (k === 13 || k === 415 || k === 19 || k === 10252) { D.player.toggle(); pokeOverlay(); }
+    else if (k === 415 || k === 19 || k === 10252) { D.player.toggle(); pokeOverlay(); }
     else if (k === 403) toggleFav(pl.list[pl.idx]);
-    else if (k === 404) { var m = pl.list[pl.idx]; if (m.alts && m.alts.length) { D.toast('Diğer yayına geçiliyor'); playIdx(pl.idx, 0, ((pl.alt || 0) + 1) % (m.alts.length + 1)); } else D.toast('Bu kanalın yedek yayını yok'); }
+    else if (k === 404) nextAlt();
     else if (k === 457 || k === 10133) pokeOverlay();
     else if (k === 10009 || k === 27 || k === 8 || k === 413) closePlayer();
   }
 
   /* ---------- keys ---------- */
   var enterT = 0, enterDown = false, enterLong = false;
+  var pkDown = {}, pkT = {}, pkFired = {};          /* player: remote keys with a long-press action (OK, right arrow) */
+  function nextAlt() {
+    var m = pl.list[pl.idx]; if (!m || !m.alts || !m.alts.length) { D.toast('Bu kanalın yedek yayını yok'); return; }
+    D.toast('Diğer yayına geçiliyor'); playIdx(pl.idx, 0, ((pl.alt || 0) + 1) % (m.alts.length + 1));
+  }
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode;
-    if (inPlayer) { playerKey(k); e.preventDefault(); return; }
+    if (inPlayer) {
+      e.preventDefault();
+      var m = pl.list[pl.idx];
+      if (k === 13 || (k === 39 && m && m.alts && m.alts.length)) {
+        if (pkDown[k]) return; pkDown[k] = true; pkFired[k] = false;
+        pkT[k] = setTimeout(function () { pkFired[k] = true; if (k === 13) { toggleFav(pl.list[pl.idx]); pokeOverlay(); } else nextAlt(); }, 650);
+        return;
+      }
+      playerKey(k); return;
+    }
     if (k === 37) move('left'); else if (k === 39) move('right'); else if (k === 38) move('up'); else if (k === 40) move('down');
     else if (k === 13) {
       e.preventDefault(); if (enterDown || !curEl) return; enterDown = true; enterLong = false;
@@ -242,7 +256,12 @@
     e.preventDefault();
   });
   document.addEventListener('keyup', function (e) {
-    if (e.keyCode !== 13 || inPlayer) { if (e.keyCode === 13) enterDown = false; return; }
+    var k = e.keyCode;
+    if (inPlayer) {
+      if (pkDown[k]) { pkDown[k] = false; clearTimeout(pkT[k]); if (!pkFired[k]) { if (k === 13) { D.player.toggle(); pokeOverlay(); } else { D.player.seek(30000); pokeOverlay(); } } }
+      return;
+    }
+    if (k !== 13) return;
     clearTimeout(enterT); var was = enterDown; enterDown = false;
     if (was && !enterLong && curEl) activate(curEl, false);
   });

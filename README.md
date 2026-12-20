@@ -14,18 +14,20 @@ native AVPlay player. No server, no account, no ads, no subscription.
   Light, transparent logos get a dark tile automatically so they stay readable
 - Category chips per country (News, Sports, Movies, Kids ...), filters for geo-blocked / not-24/7 / below 720p
 - **Favorites** ("Bizim kanallar": long-press OK on a channel) and recently watched
-- AVPlay playback with remote control: ◀ ▶ jump 30 s (where the stream allows it), ▲ ▼ change channel,
-  OK pause, RED favorite, BACK exit
+- AVPlay playback, remote-friendly (no colour or number keys needed): ◀ ▶ jump 30 s (where the stream allows it),
+  ▲ ▼ change channel, OK pause, **hold OK = favorite**, **hold ▶ = switch to a backup stream**, BACK exit
+- **Backup streams** for 2,412 channels (4,226 extra streams from the iptv-org API): a stream that fails twice is replaced by the next one automatically
 - **Buffer setting** (3 / 8 / 20 / 45 s) and an overlay that stays on screen until the buffer is full
 - **Automatic reconnect** when a stream stalls for 25 s or drops (up to 2 tries)
 - **Soft health marks**: `tools/validate-all.py` tests every stream and keeps a history. A channel is only
   labelled after a failed test and only hidden (optionally) after **3 failed tests in a row**. One bad day never hides a channel
+- Bad certificates (VLC offers "accept", a TV cannot): the validator marks them and the app tries the plain-http address first
 - Rotating **weather card** (Open-Meteo, no API key) for the cities in `app/js/config.js`
 - Rotating background photos (CC0) and an on-device diagnostics log (Settings > Tanı günlüğü)
 
 ## Not included (yet)
 
-- **EPG (program guide).** iptv-org does not publish ready guides, and the third-party ones I tried matched too few channels
+- **EPG (program guide).** iptv-org does not publish ready guides; the community guide I tried (`epgshare01`) matched only 18% of the Turkish channels and does not exist for some countries (e.g. China, USA). It would need a small companion server
 - DASH (`.mpd`) streams are skipped; only HLS is played
 - Streams that are geo-blocked from your location will not open. A VPN at router level is the only fix
 
@@ -47,3 +49,9 @@ See [CREDITS.md](CREDITS.md). Flags: flag-icons (MIT). Weather: Open-Meteo (CC B
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Stream health snapshot (Dec 2026, tested from Turkey with a VLC user agent)
+
+11,386 distinct streams: 56% opened, 10% timed out, 7% answered 403, ~12% were dead (404 / broken lists),
+9% (Pluto TV via jmp2.uk) were inconclusive, 72 had a bad TLS certificate. Run `python3 tools/validate-all.py <dir>` to
+produce your own `app/js/health-data.js` (git-ignored); use `DEF_UA='VLC/3.0.21 LibVLC/3.0.21'` and `--retest` for a second pass.

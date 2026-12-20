@@ -41,10 +41,12 @@
   function attachAlts(list) {
     var A = window.DTV_ALTS || {}, H = window.DTV_HEALTH || {};
     list.forEach(function (c) {
-      var a = c.id && A[c.id]; if (!a) return;
-      c.alts = a.map(function (x) {
-        return { cc: c.cc, id: c.id, name: c.name, raw: c.raw, logo: c.logo, cats: c.cats, q: x[1], bad: c.bad, h: H[x[0]] || '', ua: x[2], ref: x[3], url: x[0] };
-      });
+      var a = c.id && A[c.id], mk = function (url, q, ua, ref) {
+        return { cc: c.cc, id: c.id, name: c.name, raw: c.raw, logo: c.logo, cats: c.cats, q: q, bad: c.bad, h: H[url] || '', ua: ua, ref: ref, url: url };
+      };
+      if (a) c.alts = a.map(function (x) { return mk(x[0], x[1], x[2], x[3]); });
+      /* bad certificate: VLC asks "accept?", the TV cannot. Try the plain-http address of the same stream as the first backup. */
+      if (c.h === 'c' && /^https:/.test(c.url)) c.alts = [mk(c.url.replace(/^https:/, 'http:'), c.q, c.ua, c.ref)].concat(c.alts || []);
     });
     return list;
   }
@@ -59,7 +61,7 @@
     });
   };
 
-  var HW = { '': 0, g: 1, d: 2, x: 3 };
+  var HW = { '': 0, g: 1, c: 2, d: 2, x: 3 };
   D.filterChannels = function (list, cat) {
     var s = D.settings;
     return list.filter(function (c) {
