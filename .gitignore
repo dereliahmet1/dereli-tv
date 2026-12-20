@@ -1,0 +1,10 @@
+.DS_Store
+dist/
+app/.buildResult/
+*.wgt
+scripts/tizen-env.sh
+app/js/local-config.js
+tools/health-history.json
+tools/data/
+app/js/health.js
+app/js/health-data.js
